@@ -8,7 +8,7 @@ Omics Workbench runs locally in a browser. It takes a CSV or Excel feature matri
 
 | File | Contents |
 | --- | --- |
-| [Supplementary Data 1 – Complete feature list](supplementary/Supplementary_Data_1_Complete_Feature_List.xlsx) | Abundances for 10,036 features across 280 samples. The second row gives the group labels (218 PTC, 62 NC). |
+| [Supplementary Data 1 – Complete feature list](supplementary/Supplementary_Data_1_Complete_Feature_List.xlsx) | Abundances for 10,036 features across 280 samples (218 PTC, 62 BN). BN denotes benign nodules. |
 | [Supplementary Data 2 – Mass-to-charge ratio and retention time](supplementary/Supplementary_Data_2_Correlation_between_Mass-to-Charge_Ratio_and_Retention_Time.xlsx) | Median m/z and retention time for 24,681 features. |
 
 To open the matrix, select **Supplementary Data 1**, set **Matrix layout** to **Features in rows** and leave **Target field** as `Group`.
