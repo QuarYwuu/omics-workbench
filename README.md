@@ -1,68 +1,53 @@
 # Omics Workbench
 
-A local, English-language web interface for tabular omics analysis. Upload your own CSV or Excel matrix, explore the data, choose features, compare classifiers, and export figures and methods.
+Omics Workbench runs locally in a browser. It takes a CSV or Excel feature matrix as input and supports PCA, feature selection and binary classification.
 
-**Your data stays on your computer.** The application listens only on localhost. No account, cloud upload, or API key is needed. Internet is needed for the first installation; analysis uses local files.
+[中文安装说明](README.zh-CN.md) · [Input formats](docs/DATA_FORMAT.md) · [Release notes](CHANGELOG.md)
 
-[中文安装说明](README.zh-CN.md) · [Data formats](docs/DATA_FORMAT.md) · [Release notes](CHANGELOG.md)
+## Supplementary data
 
-![Omics Workbench local interface](docs/welcome.png)
+| File | Contents |
+| --- | --- |
+| [Supplementary Data 1 – Complete feature list](supplementary/Supplementary_Data_1_Complete_Feature_List.xlsx) | Abundances for 10,036 features across 280 samples. The second row gives the group labels (218 PTC, 62 NC). |
+| [Supplementary Data 2 – Mass-to-charge ratio and retention time](supplementary/Supplementary_Data_2_Correlation_between_Mass-to-Charge_Ratio_and_Retention_Time.xlsx) | Median m/z and retention time for 24,681 features. |
 
-## Download and start
+To open the matrix, select **Supplementary Data 1**, set **Matrix layout** to **Features in rows** and leave **Target field** as `Group`.
 
-Download this repository with **Code → Download ZIP** and extract it, or clone it with Git. Open the extracted project folder.
+To look up a feature, match its ID in column A of Data 1 to `feature_id` in Data 2. Each of the 10,036 IDs has one match. Use `mzmed` for m/z and `rtmed_min` for retention time in minutes.
+
+## Run locally
+
+[Download the ZIP](https://github.com/QuarYwuu/omics-workbench/archive/refs/heads/main.zip) and extract it, or clone the repository.
 
 ```sh
 git clone https://github.com/QuarYwuu/omics-workbench.git
 cd omics-workbench
 ```
 
-| Computer | Start |
+| System | Start command |
 | --- | --- |
-| Windows 10/11, 64-bit | Double-click **start.bat** |
-| Linux | Run **bash start.sh** |
-| macOS | Install OpenMP once with **brew install libomp**, then run **bash start.sh** |
+| Windows 10 or 11 (64-bit) | Double-click `start.bat` |
+| Linux | `bash start.sh` |
+| macOS | Install OpenMP once with `brew install libomp`, then run `bash start.sh` |
 
-The launcher installs uv if needed, downloads Python 3.11 if needed, creates `.venv`, installs the versions in `uv.lock`, and opens your browser. First setup can take several minutes and requires access to astral.sh, GitHub and PyPI. Do not close the terminal while using the app. Press Ctrl+C to stop it.
+The first launch needs an internet connection to set up [uv](https://docs.astral.sh/uv/getting-started/installation/), Python 3.11 and the packages listed in `uv.lock`. Subsequent launches reuse `.venv`.
 
-The default address is `http://127.0.0.1:8767`. If occupied, the launcher tries the next available port and prints the actual address. To suppress browser launch, run `start.bat --no-browser` or `bash start.sh --no-browser`.
+The browser opens at `http://127.0.0.1:8767` by default. If the port is busy, use the address printed in the terminal. Keep the terminal open during analysis and press **Ctrl+C** to stop the server.
 
-The bootstrap scripts use the [official uv installers](https://docs.astral.sh/uv/getting-started/installation/). You can inspect these scripts or install uv manually first. uv supports [automatic Python installation](https://docs.astral.sh/uv/guides/install-python/).
+## Analysis
 
-## Workflow
+**Load example dataset** opens a separate [simulated dataset](example/) with 80 samples and 30 features. For your own data, start with a processed abundance matrix. Each upload request can contain up to 250 MB.
 
-1. **Import & review**: CSV/XLSX matrix, optional metadata and feature annotations; check missingness and labels.
-2. **Preprocess & explore**: configurable imputation, normalization, transformation and scaling; descriptive PCA.
-3. **Select features**: manual, automatic or guided selection; explicit include/exclude decisions; per-model GA selection counts with completed-run denominators and seed details.
-4. **Train & validate**: Elastic Net, linear SVM, logistic regression, random forest and XGBoost; repeated splits, fold-local selection options and group-aware splits.
-5. **Interpret & export**: ROC curves, SHAP, aligned three-panel figures, distributions, predictions, CSV tables and generated methods documents.
-6. **Optional enrichment**: upload compound-set definitions and annotations containing compound IDs. Reference databases are not distributed in this repository. A fictional pathway example is included for testing the workflow.
+The workbench compares elastic net, linear SVM, logistic regression, random forest and XGBoost on repeated splits. If a participant contributed several samples, use **Split by group / patient** to keep them together.
 
-Click **Load example dataset** to use 80 synthetic samples with 30 features. The example contains no patient data or prior research results. Selection frequencies appear after running GA, not before.
+A panel selected using the full dataset can give optimistic performance estimates. To evaluate feature selection along with the classifier, run ANOVA or the genetic algorithm within each training fold.
 
-## Data and operation
+Projects, models and figures are saved in `workspace/`. Set `OMICS_WORKSPACE` to change the location. Run one instance per workspace and stop active jobs before making a backup.
 
-- Projects, uploaded data, trained models and results are stored in `workspace/`, excluded from Git. Back up that folder when no task is running. Set `OMICS_WORKSPACE` to use another location; exclude that location from any repository yourself.
-- Each person downloads their own copy and uses their own local workspace. This is not an account-based multi-user server.
-- Current prediction tasks support **binary classification**. Fixed panels chosen from the complete dataset yield conditional validation; use fold-local selection for estimates that include the selection procedure.
-- Only one analysis job runs at a time. The server deliberately uses one process with multiple threads. Do not run two instances against the same workspace. Interrupted jobs retain completed outputs but do not resume automatically.
-- File uploads are limited to 250 MB per request. Start with the quick budget and a few seeds before larger GA searches.
-- No automatic raw mass-spectrometry peak processing or batch correction is claimed. Verify the input scale before enabling another log transform.
-
-## Troubleshooting
-
-- **Installation download failed**: check network access to the download services; rerun the same launcher to retry. Corporate networks may require a configured proxy or certificate. Do not disable TLS verification.
-- **libgomp.so.1 missing on Ubuntu/Debian**: install `sudo apt-get install libgomp1`.
-- **libomp missing on macOS**: install `brew install libomp`, then start again. macOS and Linux CI are supplied, but only Windows has been tested locally for this release.
-- **Browser did not open**: copy the address printed in the terminal. Keep the terminal open.
-- **Need a fully offline machine**: perform installation on that machine while online first. Downloading the source ZIP alone does not contain Python or all dependency wheels.
-
-For a preinstalled Python 3.11 environment, the manual alternative is `python -m venv .venv`, activate it, then `python -m pip install -r requirements.txt` and `python run.py`. This alternative uses version ranges; the launchers use the exact lockfile.
-
-## Development and verification
+## Tests
 
 ```sh
 uv run --locked python -m unittest discover -s tests -v
 ```
 
-GitHub Actions runs the tests on Windows, Ubuntu and macOS. Local validation details are in `docs/VALIDATION.md`; a workflow file is not evidence that remote CI has already passed.
+[Validation notes](docs/VALIDATION.md) · [GitHub Actions](https://github.com/QuarYwuu/omics-workbench/actions)
