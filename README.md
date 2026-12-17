@@ -66,5 +66,3 @@ uv run --locked python -m unittest discover -s tests -v
 ```
 
 GitHub Actions runs the tests on Windows, Ubuntu and macOS. Local validation details are in `docs/VALIDATION.md`; a workflow file is not evidence that remote CI has already passed.
-
-See [third-party notices](THIRD_PARTY_NOTICES.md). The repository owner should choose a license before advertising the project as open source; no license grant is inferred here.
